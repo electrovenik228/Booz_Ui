@@ -24,7 +24,8 @@ export async function POST(request: Request, { params }: Params) {
 
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
-  if (!(file instanceof File)) return NextResponse.json({ ok: false, error: "no_file" }, { status: 400 });
+  // Проверяем Blob, а не File: глобального File нет в Node 18 (File наследует Blob).
+  if (!(file instanceof Blob)) return NextResponse.json({ ok: false, error: "no_file" }, { status: 400 });
   const ext = EXTENSIONS[file.type];
   if (!ext) return NextResponse.json({ ok: false, error: "bad_type" }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ ok: false, error: "too_big" }, { status: 400 });
